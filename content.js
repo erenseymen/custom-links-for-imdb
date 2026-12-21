@@ -11,9 +11,11 @@
   sheet.replaceSync(`
     /* The panel sits in the header row (title | ratings) on a line of its own, so the row's
        vertical centering keeps the ratings beside the title, and the panel's width does not
-       depend on the ratings. A zero basis keeps a long title from pushing the ratings down. */
+       depend on the ratings. A tiny basis keeps a long title from pushing the ratings down; it is
+       not zero, or on a narrow page, where the ratings are hidden, the panel would fit on the
+       title's line and squeeze the title to nothing. */
     :host { flex-wrap: wrap !important; }
-    ::slotted(:first-child) { flex: 1 1 0 !important; min-width: 0 !important; }
+    ::slotted(:first-child) { flex: 1 1 1px !important; min-width: 0 !important; }
     /* Columns side by side, each as wide as its content, with an even gap between them.
        If they do not fit, the long ones share what is left. A narrow page stacks them. */
     .imdb-top-info {
