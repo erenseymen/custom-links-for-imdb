@@ -13,7 +13,7 @@
        depend on the ratings. A zero basis keeps a long title from pushing the ratings down. */
     :host { flex-wrap: wrap !important; }
     ::slotted(:first-child) { flex: 1 1 0 !important; min-width: 0 !important; }
-    /* Fields and links side by side; on a narrow page the links go below the fields. */
+    /* Links and fields side by side; on a narrow page the fields go below the links. */
     .imdb-top-info {
       flex: 0 0 100%;
       display: flex;
@@ -148,7 +148,7 @@
     // would make React throw away the server HTML and re-render the whole page.
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.adoptedStyleSheets = [sheet];
-    shadow.append(document.createElement('slot'), createPanel(fieldRows, linkRows));
+    shadow.append(document.createElement('slot'), createPanel(linkRows, fieldRows));
     if (document.documentElement.hasAttribute(HYDRATED)) moveToPage();
   }
 
