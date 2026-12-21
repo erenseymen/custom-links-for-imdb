@@ -26,10 +26,7 @@ Object.entries(PLACEHOLDERS).forEach(([key, description], i) => {
   code.textContent = `{${key}}`;
   hint.append(...(i ? [', '] : []), code, ` ${description}`);
 });
-hint.append('. One link per line: the label, a space, then the URL template. Example: ');
-const example = document.createElement('code');
-example.textContent = 'Stremio stremio:///detail/{type}/{imdb_id}';
-hint.append(example);
+hint.append('. One link per line: the label, a space, then the URL template.');
 
 // One link per line: the label, then the URL template after the last space.
 const formatLinks = (links) => links.map(({ name, template }) => (name ? `${name} ${template}` : template)).join('\n');

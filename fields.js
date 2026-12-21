@@ -34,16 +34,16 @@ const PLACEHOLDERS = {
 
 // Custom links: [{ name, template }], shown in the panel's last row.
 const DEFAULT_LINKS = [
-  { name: 'turkcealtyazi.org', template: 'https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}' },
-  { name: 'opensubtitles.org', template: 'https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}' },
-  { name: 'google.com', template: 'https://www.google.com/search?q=intitle%3A%22{title}%22+izle' },
-  { name: 'youtube.com', template: 'https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer' },
   { name: 'eksisozluk.com', template: 'https://eksisozluk.com/?q={title}' },
+  { name: 'google.com', template: 'https://www.google.com/search?q=intitle%3A%22{title}%22+izle' },
+  { name: 'opensubtitles.org', template: 'https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}' },
   { name: 'pirateproxylive.org', template: 'https://pirateproxylive.org/search/{title}/1/99/0' },
-  { name: 'yts.gg', template: 'https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all' },
-  { name: 'stremio', template: 'stremio:///detail/{type}/{imdb_id}' },
   { name: 'rutracker.org', template: 'https://rutracker.org/forum/tracker.php?nm={title}' },
+  { name: 'stremio', template: 'stremio:///detail/{type}/{imdb_id}' },
   { name: 'trakt.tv', template: 'https://app.trakt.tv/search?m=media&q={imdb_id}' },
+  { name: 'turkcealtyazi.org', template: 'https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}' },
+  { name: 'youtube.com', template: 'https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer' },
+  { name: 'yts.gg', template: 'https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all' },
 ];
 
 async function loadSettings() {
