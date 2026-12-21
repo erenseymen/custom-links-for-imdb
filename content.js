@@ -43,7 +43,8 @@
     .imdb-top-info, .imdb-top-info * { font-family: inherit !important; font-variant-ligatures: inherit !important; }
     /* IMDb's own styles for dt and dd reach the panel once it is in the page. */
     .imdb-top-info dt, .imdb-top-info dd { margin: 0; line-height: inherit; }
-    .imdb-top-info dt { font-weight: 700; }
+    /* Labels in IMDb's secondary text color (as the year · rating · runtime line), so the links stand out. */
+    .imdb-top-info dt { font-weight: 700; color: var(--ipt-on-baseAlt-textSecondary-color, rgba(255, 255, 255, 0.7)); }
     .imdb-top-info dd { overflow-wrap: anywhere; }
     .imdb-top-info a { color: inherit; text-decoration: none; }
     .imdb-top-info a:hover { text-decoration: underline; }
