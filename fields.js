@@ -89,7 +89,7 @@ function parseLayout(text) {
 function layoutFromLinks(links) {
   const lines = [];
   let group;
-  for (const link of links) {
+  for (const link of links.filter((l) => l.template)) {
     if (link.group !== group) {
       group = link.group;
       if (lines.length) lines.push('');
