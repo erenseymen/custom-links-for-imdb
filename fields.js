@@ -26,6 +26,7 @@ const DEFAULT_IDS = FIELDS.filter((f) => f.default).map((f) => f.id);
 // Placeholders a link's URL template can use, filled in from the page.
 const PLACEHOLDERS = {
   imdb_id: 'IMDb ID, e.g. tt0111161',
+  imdb_num: 'IMDb ID without "tt", e.g. 0111161',
   title: 'title',
   year: 'release year',
   url: 'this IMDb page',
@@ -54,7 +55,7 @@ RuTracker https://rutracker.org/forum/tracker.php?nm={title}
 
 # Subtitles
 Türkçe Altyazı https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}
-OpenSubtitles https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}
+OpenSubtitles https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_num}
 
 ---
 @fields`;

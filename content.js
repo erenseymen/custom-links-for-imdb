@@ -90,6 +90,7 @@
     const ogType = document.querySelector('meta[property="og:type"]')?.content || '';
     const values = {
       imdb_id: location.pathname.match(/tt\d+/)[0],
+      imdb_num: location.pathname.match(/tt(\d+)/)[1],
       title: (byTestId('hero__primary-text') || h1).textContent.trim(),
       // "Name (1994) - IMDb" or "Name (TV Series 2008–2013) - IMDb": the first year in the last parentheses.
       year: document.title.match(/\(([^()]*)\)[^()]*$/)?.[1].match(/\d{4}/)?.[0] || '',
