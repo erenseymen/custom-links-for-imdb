@@ -23,7 +23,20 @@ const SECTIONS = { Details: 'Details', BoxOffice: 'Box office', TechSpecs: 'Tech
 
 const DEFAULT_IDS = FIELDS.filter((f) => f.default).map((f) => f.id);
 
-async function loadSelectedFields() {
-  const { selectedIds } = await chrome.storage.local.get({ selectedIds: DEFAULT_IDS });
-  return FIELDS.filter((f) => selectedIds.includes(f.id));
+// Placeholders a link's URL template can use, filled in from the page.
+const PLACEHOLDERS = {
+  imdb_id: 'IMDb ID, e.g. tt0111161',
+  title: 'title',
+  year: 'release year',
+  url: 'this IMDb page',
+  stremio_type: '"movie" or "series"',
+};
+
+// Custom links: [{ name, template }], shown in the panel's last row.
+async function loadSettings() {
+  const { selectedIds, links } = await chrome.storage.local.get({ selectedIds: DEFAULT_IDS, links: [] });
+  return {
+    fields: FIELDS.filter((f) => selectedIds.includes(f.id)),
+    links: links.filter((l) => l.template),
+  };
 }

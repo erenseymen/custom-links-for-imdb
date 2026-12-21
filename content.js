@@ -2,8 +2,8 @@
   // Main title page only: /title/tt123/ or /tr/title/tt123/
   if (!/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?title\/tt\d+\/?$/i.test(location.pathname)) return;
 
-  const fields = await loadSelectedFields();
-  if (!fields.length) return;
+  const { fields, links } = await loadSettings();
+  if (!fields.length && !links.length) return;
 
   const CSS = `
     dl {
@@ -50,6 +50,28 @@
     return items.length && { label: label.textContent.trim(), href: label.getAttribute('href'), items };
   }
 
+  // Everything here is in the page head or the title, so links cost no waiting.
+  function readLinks() {
+    if (!links.length) return null;
+    const h1 = byTestId('hero__pageTitle');
+    const ogType = document.querySelector('meta[property="og:type"]')?.content || '';
+    const values = {
+      imdb_id: location.pathname.match(/tt\d+/)[0],
+      title: (byTestId('hero__primary-text') || h1).textContent.trim(),
+      // "Name (1994) - IMDb" or "Name (TV Series 2008–2013) - IMDb": the first year in the last parentheses.
+      year: document.title.match(/\(([^()]*)\)[^()]*$/)?.[1].match(/\d{4}/)?.[0] || '',
+      url: location.href,
+      stremio_type: /tv_show|episode/i.test(ogType) ? 'series' : 'movie',
+    };
+    const fill = (template) =>
+      template.replace(/\{(\w+)\}/g, (match, key) => (key in values ? encodeURIComponent(values[key]) : match));
+    const items = links.map(({ name, template }) => {
+      const url = fill(template);
+      return [{ text: name || url, url, target: '_blank' }];
+    });
+    return { label: 'Links', items };
+  }
+
   function createPiece({ text, url, target }) {
     if (!url) return document.createTextNode(text);
     const a = document.createElement('a');
@@ -84,7 +106,7 @@
   function render() {
     const host = byTestId('hero__pageTitle')?.parentElement;
     if (!host || host.shadowRoot) return;
-    const rows = fields.map(readRow).filter(Boolean);
+    const rows = [...fields.map(readRow), readLinks()].filter(Boolean);
     if (!rows.length) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
@@ -94,12 +116,16 @@
   }
 
   // The selected fields are fully parsed once something follows the last section they are in.
+  // Links only need the title, which is parsed once something follows it.
   const sections = Object.keys(SECTIONS);
   const lastSection = Math.max(...fields.map((f) => sections.indexOf(f.section)));
-  const isParsed = () =>
-    document.readyState !== 'loading' ||
-    byTestId(sections[lastSection])?.nextElementSibling ||
-    sections.slice(lastSection + 1).some(byTestId);
+  const fieldsParsed = () =>
+    byTestId(sections[lastSection])?.nextElementSibling || sections.slice(lastSection + 1).some(byTestId);
+  const titleParsed = () => {
+    const h1 = byTestId('hero__pageTitle');
+    return h1 && (h1.nextElementSibling || h1.parentElement.nextElementSibling);
+  };
+  const isParsed = () => document.readyState !== 'loading' || (fields.length ? fieldsParsed() : titleParsed());
 
   if (isParsed()) {
     render();
