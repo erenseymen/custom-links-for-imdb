@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "IMDb Top Info",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Shows the title details and custom links you choose right below the title.",
   "content_scripts": [
     {
@@ -16,6 +16,19 @@
         "content.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.imdb.com/title/*",
+        "https://www.imdb.com/*/title/*",
+        "https://m.imdb.com/title/*",
+        "https://m.imdb.com/*/title/*"
+      ],
+      "js": [
+        "hydration.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "permissions": [

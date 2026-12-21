@@ -5,8 +5,10 @@
   const { fields, links } = await loadSettings();
   if (!fields.length && !links.length) return;
 
-  const CSS = `
-    dl {
+  // One sheet styles the panel both inside the shadow root and, later, in the page.
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    .imdb-top-info {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
       gap: 4px 16px;
@@ -14,13 +16,15 @@
       font-size: 0.95rem;
       line-height: 1.45;
     }
-    dt { font-weight: 700; }
-    dd { margin: 0; overflow-wrap: anywhere; }
-    a { color: inherit; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    /* IMDb's own styles for dt and dd reach the panel once it is in the page. */
+    .imdb-top-info dt, .imdb-top-info dd { margin: 0; line-height: inherit; }
+    .imdb-top-info dt { font-weight: 700; }
+    .imdb-top-info dd { overflow-wrap: anywhere; }
+    .imdb-top-info a { color: inherit; text-decoration: none; }
+    .imdb-top-info a:hover { text-decoration: underline; }
     /* IMDb's link color on the dark header. */
-    dd a { color: var(--ipt-on-baseAlt-accent2-color, rgb(87, 153, 239)); }
-  `;
+    .imdb-top-info dd a { color: var(--ipt-on-baseAlt-accent2-color, rgb(87, 153, 239)); }
+  `);
 
   const byTestId = (id) => document.querySelector(`[data-testid="${id}"]`);
 
@@ -86,6 +90,7 @@
 
   function createPanel(rows) {
     const panel = document.createElement('dl');
+    panel.className = 'imdb-top-info';
     for (const { label, href, items } of rows) {
       const dt = document.createElement('dt');
       const labelEl = document.createElement(href ? 'a' : 'span');
@@ -110,10 +115,25 @@
     if (!rows.length) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
-    const style = document.createElement('style');
-    style.textContent = CSS;
-    host.attachShadow({ mode: 'open' }).append(style, document.createElement('slot'), createPanel(rows));
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.adoptedStyleSheets = [sheet];
+    shadow.append(document.createElement('slot'), createPanel(rows));
+    if (document.documentElement.hasAttribute(HYDRATED)) moveToPage();
   }
+
+  // After hydration the panel can become a normal child of the header: it shows through
+  // the slot in the same place, and tools that read document.links (link selectors) see it.
+  const HYDRATED = 'data-imdb-top-info-hydrated';
+  function moveToPage() {
+    const shadow = byTestId('hero__pageTitle')?.parentElement.shadowRoot;
+    const panel = shadow?.querySelector('.imdb-top-info');
+    if (!panel) return;
+    if (!document.adoptedStyleSheets.includes(sheet)) {
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    }
+    shadow.host.append(panel);
+  }
+  document.addEventListener(HYDRATED, moveToPage);
 
   // The selected fields are fully parsed once something follows the last section they are in.
   // Links only need the title, which is parsed once something follows it.
