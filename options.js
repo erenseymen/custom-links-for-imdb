@@ -56,8 +56,24 @@ form.addEventListener('change', () => {
 
 linkList.addEventListener('input', () => chrome.storage.local.set({ links: parseLinks(linkList.value) }));
 
-document.getElementById('reset').addEventListener('click', async () => {
-  await chrome.storage.local.remove('selectedIds');
+// Resetting also replaces the links, so it takes a second click to confirm.
+// (A confirm() dialog is not reliable in the embedded options page.)
+const reset = document.getElementById('reset');
+const resetLabel = reset.textContent;
+let resetTimer;
+reset.addEventListener('click', async () => {
+  if (!resetTimer) {
+    reset.textContent = 'Fields and links will be reset. Click again to confirm';
+    resetTimer = setTimeout(() => {
+      reset.textContent = resetLabel;
+      resetTimer = null;
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetTimer = null;
+  reset.textContent = resetLabel;
+  await chrome.storage.local.remove(['selectedIds', 'links']);
   refresh();
 });
 
