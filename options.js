@@ -26,17 +26,39 @@ Object.entries(PLACEHOLDERS).forEach(([key, description], i) => {
   code.textContent = `{${key}}`;
   hint.append(...(i ? [', '] : []), code, ` ${description}`);
 });
-hint.append('. One link per line: the label, a space, then the URL template.');
+hint.append(
+  '. One link per line: the label, a space, then the URL template. ',
+  'A line starting with # names the group (a row on the page) for the links below it.',
+);
 
 // One link per line: the label, then the URL template after the last space.
-const formatLinks = (links) => links.map(({ name, template }) => (name ? `${name} ${template}` : template)).join('\n');
+// "# Name" starts a group; links before the first one have no group.
+function formatLinks(links) {
+  const lines = [];
+  let group = '';
+  for (const link of links) {
+    if ((link.group || '') !== group) {
+      group = link.group || '';
+      if (lines.length) lines.push('');
+      lines.push(`# ${group}`);
+    }
+    lines.push(link.name ? `${link.name} ${link.template}` : link.template);
+  }
+  return lines.join('\n');
+}
 
 function parseLinks(text) {
-  return text
-    .split('\n')
-    .map((line) => line.trim().match(/^(?:(.*\S)\s+)?(\S+)$/))
-    .filter(Boolean)
-    .map(([, name = '', template]) => ({ name, template }));
+  const links = [];
+  let group = '';
+  for (const line of text.split('\n').map((l) => l.trim())) {
+    if (line.startsWith('#')) {
+      group = line.slice(1).trim();
+      continue;
+    }
+    const match = line.match(/^(?:(.*\S)\s+)?(\S+)$/);
+    if (match) links.push({ group, name: match[1] || '', template: match[2] });
+  }
+  return links;
 }
 
 async function refresh() {

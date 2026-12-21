@@ -67,7 +67,6 @@
 
   // Everything here is in the page head or the title, so links cost no waiting.
   function readLinks() {
-    if (!links.length) return null;
     const h1 = byTestId('hero__pageTitle');
     const ogType = document.querySelector('meta[property="og:type"]')?.content || '';
     const values = {
@@ -80,11 +79,15 @@
     };
     const fill = (template) =>
       template.replace(/\{(\w+)\}/g, (match, key) => (key in values ? encodeURIComponent(values[key]) : match));
-    const items = links.map(({ name, template }) => {
+    // One row per group, in the order the groups first appear.
+    const groups = new Map();
+    for (const { group, name, template } of links) {
+      const label = group || 'Links';
       const url = fill(template);
-      return [{ text: name || url, url, target: '_blank' }];
-    });
-    return { label: 'Links', items };
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push([{ text: name || url, url, target: '_blank' }]);
+    }
+    return [...groups].map(([label, items]) => ({ label, items }));
   }
 
   function createPiece({ text, url, target }) {
@@ -122,7 +125,7 @@
   function render() {
     const host = headerRow();
     if (!host || host.shadowRoot) return;
-    const rows = [...fields.map(readRow), readLinks()].filter(Boolean);
+    const rows = [...fields.map(readRow).filter(Boolean), ...readLinks()];
     if (!rows.length) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
