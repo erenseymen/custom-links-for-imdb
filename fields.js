@@ -32,25 +32,79 @@ const PLACEHOLDERS = {
   type: '"movie" or "series"',
 };
 
-// Custom links: [{ group, name, template }], shown after the fields, one row per group.
-// A link without a group goes in the "Links" row.
-const DEFAULT_LINKS = [
-  { group: 'Info', name: 'eksisozluk.com', template: 'https://eksisozluk.com/?q={title}' },
-  { group: 'Info', name: 'trakt.tv', template: 'https://app.trakt.tv/search?m=media&q={imdb_id}' },
-  { group: 'Info', name: 'youtube.com', template: 'https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer' },
-  { group: 'Watch', name: 'stremio', template: 'stremio:///detail/{type}/{imdb_id}' },
-  { group: 'Watch', name: 'google.com', template: 'https://www.google.com/search?q=intitle%3A%22{title}%22+izle' },
-  { group: 'Torrents', name: 'yts.gg', template: 'https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all' },
-  { group: 'Torrents', name: 'pirateproxylive.org', template: 'https://pirateproxylive.org/search/{title}/1/99/0' },
-  { group: 'Torrents', name: 'rutracker.org', template: 'https://rutracker.org/forum/tracker.php?nm={title}' },
-  { group: 'Subtitles', name: 'turkcealtyazi.org', template: 'https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}' },
-  { group: 'Subtitles', name: 'opensubtitles.org', template: 'https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}' },
-];
+// The panel's layout, written in the options' Links box, one entry per line:
+//   label URL-template   a link (the URL is the last word)
+//   # Name               starts a row of links labeled Name
+//   ---                  starts a new column
+//   @fields              places the selected fields
+const DEFAULT_LAYOUT = `# Info
+eksisozluk.com https://eksisozluk.com/?q={title}
+trakt.tv https://app.trakt.tv/search?m=media&q={imdb_id}
+youtube.com https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer
+
+# Watch
+stremio stremio:///detail/{type}/{imdb_id}
+google.com https://www.google.com/search?q=intitle%3A%22{title}%22+izle
+
+# Torrents
+yts.gg https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all
+pirateproxylive.org https://pirateproxylive.org/search/{title}/1/99/0
+rutracker.org https://rutracker.org/forum/tracker.php?nm={title}
+
+# Subtitles
+turkcealtyazi.org https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}
+opensubtitles.org https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}
+
+---
+@fields`;
+
+// Columns of entries: { label, links: [{ name, template }] } for a row of links, { fields: true } for the fields.
+// Without an @fields line, the fields get a column of their own at the end.
+function parseLayout(text) {
+  const columns = [[]];
+  let row = null;
+  for (const line of text.split('\n').map((l) => l.trim())) {
+    const column = columns.at(-1);
+    if (/^-{3,}$/.test(line)) {
+      if (column.length) columns.push([]);
+      row = null;
+    } else if (line === '@fields') {
+      column.push({ fields: true });
+      row = null;
+    } else if (line.startsWith('#')) {
+      row = { label: line.slice(1).trim() || 'Links', links: [] };
+      column.push(row);
+    } else if (line) {
+      const [, name = '', template] = line.match(/^(?:(.*\S)\s+)?(\S+)$/);
+      if (!row) column.push((row = { label: 'Links', links: [] }));
+      row.links.push({ name, template });
+    }
+  }
+  if (!columns.flat().some((entry) => entry.fields)) columns.push([{ fields: true }]);
+  return columns.filter((column) => column.length);
+}
+
+// Links saved before the layout text existed: [{ group, name, template }].
+function layoutFromLinks(links) {
+  const lines = [];
+  let group;
+  for (const link of links) {
+    if (link.group !== group) {
+      group = link.group;
+      if (lines.length) lines.push('');
+      lines.push(`# ${group || 'Links'}`);
+    }
+    lines.push(link.name ? `${link.name} ${link.template}` : link.template);
+  }
+  return [...lines, '', '---', '@fields'].join('\n');
+}
 
 async function loadSettings() {
-  const { selectedIds, links } = await chrome.storage.local.get({ selectedIds: DEFAULT_IDS, links: DEFAULT_LINKS });
+  const { selectedIds = DEFAULT_IDS, layout, links } = await chrome.storage.local.get(['selectedIds', 'layout', 'links']);
+  const text = layout ?? (links ? layoutFromLinks(links) : DEFAULT_LAYOUT);
   return {
     fields: FIELDS.filter((f) => selectedIds.includes(f.id)),
-    links: links.filter((l) => l.template),
+    layout: text,
+    columns: parseLayout(text),
   };
 }

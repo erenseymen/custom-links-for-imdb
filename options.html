@@ -12,6 +12,7 @@
     label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
     input { margin: 0; accent-color: #c79a00; }
     .hint { margin: 2px 0 6px; font-size: 12px; opacity: 0.8; }
+    ul.hint { padding-left: 18px; }
     code { font-size: 12px; }
     textarea { box-sizing: border-box; width: 100%; padding: 4px 6px; font: 12px/1.5 ui-monospace, monospace; white-space: pre; resize: vertical; }
   </style>
@@ -22,7 +23,8 @@
   <fieldset>
     <legend>Links</legend>
     <p class="hint" id="placeholders"></p>
-    <textarea id="links" rows="18" spellcheck="false" wrap="off"></textarea>
+    <ul class="hint" id="syntax"></ul>
+    <textarea id="links" rows="22" spellcheck="false" wrap="off"></textarea>
   </fieldset>
   <button id="reset" type="button">Reset to defaults</button>
   <script src="fields.js"></script>

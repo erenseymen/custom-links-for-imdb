@@ -26,46 +26,27 @@ Object.entries(PLACEHOLDERS).forEach(([key, description], i) => {
   code.textContent = `{${key}}`;
   hint.append(...(i ? [', '] : []), code, ` ${description}`);
 });
-hint.append(
-  '. One link per line: the label, a space, then the URL template. ',
-  'A line starting with # names the group (a row on the page) for the links below it.',
-);
+hint.append('. One link per line: the label, a space, then the URL template.');
 
-// One link per line: the label, then the URL template after the last space.
-// "# Name" starts a group; links before the first one have no group.
-function formatLinks(links) {
-  const lines = [];
-  let group = '';
-  for (const link of links) {
-    if ((link.group || '') !== group) {
-      group = link.group || '';
-      if (lines.length) lines.push('');
-      lines.push(`# ${group}`);
-    }
-    lines.push(link.name ? `${link.name} ${link.template}` : link.template);
-  }
-  return lines.join('\n');
-}
-
-function parseLinks(text) {
-  const links = [];
-  let group = '';
-  for (const line of text.split('\n').map((l) => l.trim())) {
-    if (line.startsWith('#')) {
-      group = line.slice(1).trim();
-      continue;
-    }
-    const match = line.match(/^(?:(.*\S)\s+)?(\S+)$/);
-    if (match) links.push({ group, name: match[1] || '', template: match[2] });
-  }
-  return links;
+// How to lay out the panel, one line each.
+const syntax = document.getElementById('syntax');
+for (const [code, description] of [
+  ['# Name', 'starts a row of links labeled Name'],
+  ['---', 'starts a new column'],
+  ['@fields', 'places the fields chosen above (without it, they get the last column)'],
+]) {
+  const item = document.createElement('li');
+  const el = document.createElement('code');
+  el.textContent = code;
+  item.append(el, ` ${description}`);
+  syntax.append(item);
 }
 
 async function refresh() {
-  const { fields, links } = await loadSettings();
+  const { fields, layout } = await loadSettings();
   const selected = new Set(fields.map((f) => f.id));
   for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
-  linkList.value = formatLinks(links);
+  linkList.value = layout;
 }
 
 form.addEventListener('change', () => {
@@ -73,7 +54,7 @@ form.addEventListener('change', () => {
   chrome.storage.local.set({ selectedIds });
 });
 
-linkList.addEventListener('input', () => chrome.storage.local.set({ links: parseLinks(linkList.value) }));
+linkList.addEventListener('input', () => chrome.storage.local.set({ layout: linkList.value }));
 
 // Resetting also replaces the links, so it takes a second click to confirm.
 // (A confirm() dialog is not reliable in the embedded options page.)
@@ -92,7 +73,7 @@ reset.addEventListener('click', async () => {
   clearTimeout(resetTimer);
   resetTimer = null;
   reset.textContent = resetLabel;
-  await chrome.storage.local.remove(['selectedIds', 'links']);
+  await chrome.storage.local.remove(['selectedIds', 'layout', 'links']);
   refresh();
 });
 

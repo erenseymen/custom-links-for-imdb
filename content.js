@@ -2,8 +2,9 @@
   // Main title page only: /title/tt123/ or /tr/title/tt123/
   if (!/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?title\/tt\d+\/?$/i.test(location.pathname)) return;
 
-  const { fields, links } = await loadSettings();
-  if (!fields.length && !links.length) return;
+  const { fields, columns } = await loadSettings();
+  const hasLinks = columns.flat().some((entry) => entry.links?.length);
+  if (!fields.length && !hasLinks) return;
 
   // One sheet styles the panel both inside the shadow root and, later, in the page.
   const sheet = new CSSStyleSheet();
@@ -13,7 +14,7 @@
        depend on the ratings. A zero basis keeps a long title from pushing the ratings down. */
     :host { flex-wrap: wrap !important; }
     ::slotted(:first-child) { flex: 1 1 0 !important; min-width: 0 !important; }
-    /* Links and fields side by side; on a narrow page the fields go below the links. */
+    /* Columns side by side; on a narrow page they go one below the other. */
     .imdb-top-info {
       flex: 0 0 100%;
       display: flex;
@@ -76,7 +77,7 @@
   }
 
   // Everything here is in the page head or the title, so links cost no waiting.
-  function readLinks() {
+  function linkFiller() {
     const h1 = byTestId('hero__pageTitle');
     const ogType = document.querySelector('meta[property="og:type"]')?.content || '';
     const values = {
@@ -87,17 +88,8 @@
       url: location.href,
       type: /tv_show|episode/i.test(ogType) ? 'series' : 'movie',
     };
-    const fill = (template) =>
+    return (template) =>
       template.replace(/\{(\w+)\}/g, (match, key) => (key in values ? encodeURIComponent(values[key]) : match));
-    // One row per group, in the order the groups first appear.
-    const groups = new Map();
-    for (const { group, name, template } of links) {
-      const label = group || 'Links';
-      const url = fill(template);
-      if (!groups.has(label)) groups.set(label, []);
-      groups.get(label).push([{ text: name || url, url, target: '_blank' }]);
-    }
-    return [...groups].map(([label, items]) => ({ label, items }));
   }
 
   function createPiece({ text, url, target }) {
@@ -142,13 +134,23 @@
     const host = headerRow();
     if (!host || host.shadowRoot) return;
     const fieldRows = fields.map(readRow).filter(Boolean);
-    const linkRows = readLinks();
-    if (!fieldRows.length && !linkRows.length) return;
+    const fill = linkFiller();
+    const linkRow = ({ label, links }) => ({
+      label,
+      items: links.map(({ name, template }) => {
+        const url = fill(template);
+        return [{ text: name || url, url, target: '_blank' }];
+      }),
+    });
+    const panelColumns = columns.map((column) =>
+      column.flatMap((entry) => (entry.fields ? fieldRows : [linkRow(entry)])).filter((row) => row.items.length),
+    );
+    if (!panelColumns.some((rows) => rows.length)) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.adoptedStyleSheets = [sheet];
-    shadow.append(document.createElement('slot'), createPanel(linkRows, fieldRows));
+    shadow.append(document.createElement('slot'), createPanel(...panelColumns));
     if (document.documentElement.hasAttribute(HYDRATED)) moveToPage();
   }
 
