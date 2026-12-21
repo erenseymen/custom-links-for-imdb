@@ -12,7 +12,6 @@ const FIELDS = [
   { id: 'title-boxoffice-grossdomestic', section: 'BoxOffice', label: 'Gross US & Canada' },
   { id: 'title-boxoffice-openingweekenddomestic', section: 'BoxOffice', label: 'Opening weekend US & Canada' },
   { id: 'title-boxoffice-cumulativeworldwidegross', section: 'BoxOffice', label: 'Gross worldwide' },
-  { id: 'title-techspec_runtime', section: 'TechSpecs', label: 'Runtime' },
   { id: 'title-techspec_color', section: 'TechSpecs', label: 'Color' },
   { id: 'title-techspec_soundmix', section: 'TechSpecs', label: 'Sound mix' },
   { id: 'title-techspec_aspectratio', section: 'TechSpecs', label: 'Aspect ratio' },
