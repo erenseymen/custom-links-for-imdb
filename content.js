@@ -14,18 +14,23 @@
        depend on the ratings. A zero basis keeps a long title from pushing the ratings down. */
     :host { flex-wrap: wrap !important; }
     ::slotted(:first-child) { flex: 1 1 0 !important; min-width: 0 !important; }
-    /* Columns side by side; on a narrow page they go one below the other. */
+    /* Columns side by side, each as wide as its content, with an even gap between them.
+       If they do not fit, the long ones share what is left. A narrow page stacks them. */
     .imdb-top-info {
       flex: 0 0 100%;
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, max-content);
+      justify-content: start;
       gap: 4px 48px;
       margin: 10px 0 12px;
       font-size: 0.95rem;
       line-height: 1.45;
     }
+    @media (max-width: 1000px) {
+      .imdb-top-info { grid-auto-flow: row; }
+    }
     .imdb-top-info dl {
-      flex: 1 1 360px;
       min-width: 0;
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
