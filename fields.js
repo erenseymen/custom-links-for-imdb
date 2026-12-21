@@ -38,23 +38,23 @@ const PLACEHOLDERS = {
 //   ---                  starts a new column
 //   @fields              places the selected fields
 const DEFAULT_LAYOUT = `# Info
-eksisozluk.com https://eksisozluk.com/?q={title}
-trakt.tv https://app.trakt.tv/search?m=media&q={imdb_id}
-youtube.com https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer
+Ekşi https://eksisozluk.com/?q={title}
+Trakt https://app.trakt.tv/search?m=media&q={imdb_id}
+YouTube https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer
 
 # Watch
-stremio stremio:///detail/{type}/{imdb_id}
-google.com https://www.google.com/search?q=intitle%3A%22{title}%22+izle
+Stremio stremio:///detail/{type}/{imdb_id}
+Google https://www.google.com/search?q=intitle%3A%22{title}%22+izle
 
 ---
 # Torrents
-yts.gg https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all
-pirateproxylive.org https://pirateproxylive.org/search/{title}/1/99/0
-rutracker.org https://rutracker.org/forum/tracker.php?nm={title}
+YTS https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all
+Pirate Bay https://pirateproxylive.org/search/{title}/1/99/0
+RuTracker https://rutracker.org/forum/tracker.php?nm={title}
 
 # Subtitles
-turkcealtyazi.org https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}
-opensubtitles.org https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}
+Türkçe Altyazı https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}
+OpenSubtitles https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}
 
 ---
 @fields`;
