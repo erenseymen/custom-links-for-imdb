@@ -18,31 +18,64 @@
     dd { margin: 0; overflow-wrap: anywhere; }
     a { color: inherit; text-decoration: none; }
     a:hover { text-decoration: underline; }
+    /* IMDb's link color on the dark header. */
+    dd a { color: var(--ipt-on-baseAlt-accent2-color, rgb(87, 153, 239)); }
   `;
 
   const byTestId = (id) => document.querySelector(`[data-testid="${id}"]`);
 
-  function readRow(testid) {
-    const row = byTestId(testid);
+  // A value's pieces, in order: links keep their address and target, the rest is plain text.
+  function readPieces(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent.trim();
+      return text ? [{ text }] : [];
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return [];
+    if (node.matches('a[href]')) {
+      const text = node.textContent.trim();
+      return text ? [{ text, url: node.href, target: node.target }] : [];
+    }
+    return [...node.childNodes].flatMap(readPieces);
+  }
+
+  function readRow({ id }) {
+    const row = byTestId(id);
     const label = row?.querySelector('.ipc-metadata-list-item__label');
     if (!label) return null;
-    const value = [...row.querySelectorAll('ul li')]
-      .map((li) => li.textContent.trim().replace(/(\S)\(/g, '$1 ('))
-      .filter(Boolean)
-      .join(' · ');
-    return value && { label: label.textContent.trim(), href: label.getAttribute('href'), value };
+    // A value linking to the same page as its label (Release date) is shown as plain text.
+    const samePage = (url) => label.href && url.split(/[?#]/)[0] === label.href.split(/[?#]/)[0];
+    const items = [...row.querySelectorAll('ul li')]
+      .map((li) => readPieces(li).map((piece) => (piece.url && samePage(piece.url) ? { text: piece.text } : piece)))
+      .filter((pieces) => pieces.length);
+    return items.length && { label: label.textContent.trim(), href: label.getAttribute('href'), items };
+  }
+
+  function createPiece({ text, url, target }) {
+    if (!url) return document.createTextNode(text);
+    const a = document.createElement('a');
+    a.textContent = text;
+    a.href = url;
+    if (target) {
+      a.target = target;
+      a.rel = 'noopener noreferrer';
+    }
+    return a;
   }
 
   function createPanel(rows) {
     const panel = document.createElement('dl');
-    for (const { label, href, value } of rows) {
+    for (const { label, href, items } of rows) {
       const dt = document.createElement('dt');
       const labelEl = document.createElement(href ? 'a' : 'span');
       labelEl.textContent = label;
       if (href) labelEl.href = href;
       dt.append(labelEl);
       const dd = document.createElement('dd');
-      dd.textContent = value;
+      items.forEach((pieces, i) => {
+        if (i) dd.append(' · ');
+        // Pieces sit in separate elements on IMDb, e.g. "2h 28m" and "(148 min)".
+        pieces.forEach((piece, j) => dd.append(...(j ? [' '] : []), createPiece(piece)));
+      });
       panel.append(dt, dd);
     }
     return panel;
@@ -51,7 +84,7 @@
   function render() {
     const host = byTestId('hero__pageTitle')?.parentElement;
     if (!host || host.shadowRoot) return;
-    const rows = fields.map((f) => readRow(f.id)).filter(Boolean);
+    const rows = fields.map(readRow).filter(Boolean);
     if (!rows.length) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
