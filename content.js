@@ -13,14 +13,24 @@
        depend on the ratings. A zero basis keeps a long title from pushing the ratings down. */
     :host { flex-wrap: wrap !important; }
     ::slotted(:first-child) { flex: 1 1 0 !important; min-width: 0 !important; }
+    /* Fields and links side by side; on a narrow page the links go below the fields. */
     .imdb-top-info {
       flex: 0 0 100%;
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      gap: 4px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 48px;
       margin: 10px 0 12px;
       font-size: 0.95rem;
       line-height: 1.45;
+    }
+    .imdb-top-info dl {
+      flex: 1 1 360px;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-content: start;
+      gap: 4px 16px;
+      margin: 0;
     }
     /* Another extension can set an inline font on page elements, but not inside the shadow root:
        without this, the font (and so where the links wrap) changes when the panel moves. */
@@ -102,9 +112,8 @@
     return a;
   }
 
-  function createPanel(rows) {
-    const panel = document.createElement('dl');
-    panel.className = 'imdb-top-info';
+  function createList(rows) {
+    const list = document.createElement('dl');
     for (const { label, href, items } of rows) {
       const dt = document.createElement('dt');
       const labelEl = document.createElement(href ? 'a' : 'span');
@@ -117,21 +126,29 @@
         // Pieces sit in separate elements on IMDb, e.g. "2h 28m" and "(148 min)".
         pieces.forEach((piece, j) => dd.append(...(j ? [' '] : []), createPiece(piece)));
       });
-      panel.append(dt, dd);
+      list.append(dt, dd);
     }
+    return list;
+  }
+
+  function createPanel(...columns) {
+    const panel = document.createElement('div');
+    panel.className = 'imdb-top-info';
+    panel.append(...columns.filter((rows) => rows.length).map(createList));
     return panel;
   }
 
   function render() {
     const host = headerRow();
     if (!host || host.shadowRoot) return;
-    const rows = [...fields.map(readRow).filter(Boolean), ...readLinks()];
-    if (!rows.length) return;
+    const fieldRows = fields.map(readRow).filter(Boolean);
+    const linkRows = readLinks();
+    if (!fieldRows.length && !linkRows.length) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.adoptedStyleSheets = [sheet];
-    shadow.append(document.createElement('slot'), createPanel(rows));
+    shadow.append(document.createElement('slot'), createPanel(fieldRows, linkRows));
     if (document.documentElement.hasAttribute(HYDRATED)) moveToPage();
   }
 
