@@ -35,16 +35,16 @@ const PLACEHOLDERS = {
 // Custom links: [{ group, name, template }], shown after the fields, one row per group.
 // A link without a group goes in the "Links" row.
 const DEFAULT_LINKS = [
+  { group: 'Info', name: 'eksisozluk.com', template: 'https://eksisozluk.com/?q={title}' },
+  { group: 'Info', name: 'trakt.tv', template: 'https://app.trakt.tv/search?m=media&q={imdb_id}' },
+  { group: 'Info', name: 'youtube.com', template: 'https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer' },
   { group: 'Watch', name: 'stremio', template: 'stremio:///detail/{type}/{imdb_id}' },
   { group: 'Watch', name: 'google.com', template: 'https://www.google.com/search?q=intitle%3A%22{title}%22+izle' },
-  { group: 'Subtitles', name: 'turkcealtyazi.org', template: 'https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}' },
-  { group: 'Subtitles', name: 'opensubtitles.org', template: 'https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}' },
   { group: 'Torrents', name: 'yts.gg', template: 'https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all' },
   { group: 'Torrents', name: 'pirateproxylive.org', template: 'https://pirateproxylive.org/search/{title}/1/99/0' },
   { group: 'Torrents', name: 'rutracker.org', template: 'https://rutracker.org/forum/tracker.php?nm={title}' },
-  { group: 'More', name: 'eksisozluk.com', template: 'https://eksisozluk.com/?q={title}' },
-  { group: 'More', name: 'trakt.tv', template: 'https://app.trakt.tv/search?m=media&q={imdb_id}' },
-  { group: 'More', name: 'youtube.com', template: 'https://www.youtube.com/results?search_query=%22{title}%22+{year}+trailer' },
+  { group: 'Subtitles', name: 'turkcealtyazi.org', template: 'https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}' },
+  { group: 'Subtitles', name: 'opensubtitles.org', template: 'https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_id}' },
 ];
 
 async function loadSettings() {
