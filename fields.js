@@ -46,6 +46,7 @@ youtube.com https://www.youtube.com/results?search_query=%22{title}%22+{year}+tr
 stremio stremio:///detail/{type}/{imdb_id}
 google.com https://www.google.com/search?q=intitle%3A%22{title}%22+izle
 
+---
 # Torrents
 yts.gg https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all
 pirateproxylive.org https://pirateproxylive.org/search/{title}/1/99/0
