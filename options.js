@@ -28,7 +28,7 @@ Object.entries(PLACEHOLDERS).forEach(([key, description], i) => {
 });
 hint.append('. One link per line: the label, a space, then the URL template. Example: ');
 const example = document.createElement('code');
-example.textContent = 'Stremio stremio:///detail/{stremio_type}/{imdb_id}';
+example.textContent = 'Stremio stremio:///detail/{type}/{imdb_id}';
 hint.append(example);
 
 // One link per line: the label, then the URL template after the last space.

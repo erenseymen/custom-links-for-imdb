@@ -61,7 +61,7 @@
       // "Name (1994) - IMDb" or "Name (TV Series 2008–2013) - IMDb": the first year in the last parentheses.
       year: document.title.match(/\(([^()]*)\)[^()]*$/)?.[1].match(/\d{4}/)?.[0] || '',
       url: location.href,
-      stremio_type: /tv_show|episode/i.test(ogType) ? 'series' : 'movie',
+      type: /tv_show|episode/i.test(ogType) ? 'series' : 'movie',
     };
     const fill = (template) =>
       template.replace(/\{(\w+)\}/g, (match, key) => (key in values ? encodeURIComponent(values[key]) : match));

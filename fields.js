@@ -29,7 +29,7 @@ const PLACEHOLDERS = {
   title: 'title',
   year: 'release year',
   url: 'this IMDb page',
-  stremio_type: '"movie" or "series"',
+  type: '"movie" or "series"',
 };
 
 // Custom links: [{ name, template }], shown in the panel's last row.
@@ -41,7 +41,7 @@ const DEFAULT_LINKS = [
   { name: 'eksisozluk.com', template: 'https://eksisozluk.com/?q={title}' },
   { name: 'pirateproxylive.org', template: 'https://pirateproxylive.org/search/{title}/1/99/0' },
   { name: 'yts.gg', template: 'https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all' },
-  { name: 'stremio', template: 'stremio:///detail/{stremio_type}/{imdb_id}' },
+  { name: 'stremio', template: 'stremio:///detail/{type}/{imdb_id}' },
   { name: 'rutracker.org', template: 'https://rutracker.org/forum/tracker.php?nm={title}' },
   { name: 'trakt.tv', template: 'https://app.trakt.tv/search?m=media&q={imdb_id}' },
 ];
