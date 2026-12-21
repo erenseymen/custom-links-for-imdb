@@ -13,8 +13,7 @@
     input { margin: 0; accent-color: #c79a00; }
     .hint { margin: 2px 0 6px; font-size: 12px; opacity: 0.8; }
     code { font-size: 12px; }
-    .link { display: grid; grid-template-columns: 1fr 2fr auto; gap: 6px; margin: 0 0 6px; }
-    .link input { min-width: 0; padding: 3px 6px; font: inherit; }
+    textarea { box-sizing: border-box; width: 100%; padding: 4px 6px; font: 12px/1.5 ui-monospace, monospace; white-space: pre; resize: vertical; }
   </style>
 </head>
 <body>
@@ -23,8 +22,7 @@
   <fieldset>
     <legend>Links</legend>
     <p class="hint" id="placeholders"></p>
-    <div id="links"></div>
-    <button id="add-link" type="button">Add link</button>
+    <textarea id="links" rows="12" spellcheck="false" wrap="off"></textarea>
   </fieldset>
   <button id="reset" type="button">Reset fields to defaults</button>
   <script src="fields.js"></script>

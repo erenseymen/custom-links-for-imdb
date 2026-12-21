@@ -26,48 +26,27 @@ Object.entries(PLACEHOLDERS).forEach(([key, description], i) => {
   code.textContent = `{${key}}`;
   hint.append(...(i ? [', '] : []), code, ` ${description}`);
 });
-hint.append('. Example: ');
+hint.append('. One link per line: the label, a space, then the URL template. Example: ');
 const example = document.createElement('code');
-example.textContent = 'stremio:///detail/{stremio_type}/{imdb_id}/{imdb_id}';
+example.textContent = 'Stremio stremio:///detail/{stremio_type}/{imdb_id}';
 hint.append(example);
 
-function input(placeholder, value) {
-  const el = document.createElement('input');
-  el.type = 'text';
-  el.placeholder = placeholder;
-  el.value = value;
-  return el;
-}
+// One link per line: the label, then the URL template after the last space.
+const formatLinks = (links) => links.map(({ name, template }) => (name ? `${name} ${template}` : template)).join('\n');
 
-function addLink({ name = '', template = '' } = {}) {
-  const row = document.createElement('div');
-  row.className = 'link';
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.textContent = 'Remove';
-  remove.addEventListener('click', () => {
-    row.remove();
-    saveLinks();
-  });
-  row.append(input('Label', name), input('https://example.com/?q={title}+{year}', template), remove);
-  linkList.append(row);
-  return row;
-}
-
-function saveLinks() {
-  const links = [...linkList.children]
-    .map((row) => row.querySelectorAll('input'))
-    .map(([name, template]) => ({ name: name.value.trim(), template: template.value.trim() }))
-    .filter((l) => l.name || l.template);
-  chrome.storage.local.set({ links });
+function parseLinks(text) {
+  return text
+    .split('\n')
+    .map((line) => line.trim().match(/^(?:(.*\S)\s+)?(\S+)$/))
+    .filter(Boolean)
+    .map(([, name = '', template]) => ({ name, template }));
 }
 
 async function refresh() {
   const { fields, links } = await loadSettings();
   const selected = new Set(fields.map((f) => f.id));
   for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
-  linkList.replaceChildren();
-  links.forEach(addLink);
+  linkList.value = formatLinks(links);
 }
 
 form.addEventListener('change', () => {
@@ -75,8 +54,7 @@ form.addEventListener('change', () => {
   chrome.storage.local.set({ selectedIds });
 });
 
-linkList.addEventListener('input', saveLinks);
-document.getElementById('add-link').addEventListener('click', () => addLink().querySelector('input').focus());
+linkList.addEventListener('input', () => chrome.storage.local.set({ links: parseLinks(linkList.value) }));
 
 document.getElementById('reset').addEventListener('click', async () => {
   await chrome.storage.local.remove('selectedIds');
