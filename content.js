@@ -8,7 +8,13 @@
   // One sheet styles the panel both inside the shadow root and, later, in the page.
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
+    /* The panel sits in the header row (title | ratings) on a line of its own, so the row's
+       vertical centering keeps the ratings beside the title, and the panel's width does not
+       depend on the ratings. A zero basis keeps a long title from pushing the ratings down. */
+    :host { flex-wrap: wrap !important; }
+    ::slotted(:first-child) { flex: 1 1 0 !important; min-width: 0 !important; }
     .imdb-top-info {
+      flex: 0 0 100%;
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
       gap: 4px 16px;
@@ -30,6 +36,8 @@
   `);
 
   const byTestId = (id) => document.querySelector(`[data-testid="${id}"]`);
+  // The header row: the title's column, then the ratings.
+  const headerRow = () => byTestId('hero__pageTitle')?.parentElement.parentElement;
 
   // A value's pieces, in order: links keep their address and target, the rest is plain text.
   function readPieces(node) {
@@ -112,7 +120,7 @@
   }
 
   function render() {
-    const host = byTestId('hero__pageTitle')?.parentElement;
+    const host = headerRow();
     if (!host || host.shadowRoot) return;
     const rows = [...fields.map(readRow), readLinks()].filter(Boolean);
     if (!rows.length) return;
@@ -128,7 +136,7 @@
   // the slot in the same place, and tools that read document.links (link selectors) see it.
   const HYDRATED = 'data-imdb-top-info-hydrated';
   function moveToPage() {
-    const shadow = byTestId('hero__pageTitle')?.parentElement.shadowRoot;
+    const shadow = headerRow()?.shadowRoot;
     const panel = shadow?.querySelector('.imdb-top-info');
     if (!panel) return;
     if (!document.adoptedStyleSheets.includes(sheet)) {
