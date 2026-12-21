@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>IMDb Top Info</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { min-width: 320px; margin: 0; padding: 16px 20px; font: 14px/1.5 system-ui, sans-serif; }
+    p { margin: 0 0 12px; }
+    fieldset { margin: 0 0 12px; padding: 0; border: 0; }
+    legend { padding: 0; font-weight: 600; }
+    label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+    input { margin: 0; accent-color: #c79a00; }
+  </style>
+</head>
+<body>
+  <p>Choose the fields to show below the title. Changes apply the next time a page loads.</p>
+  <form id="fields"></form>
+  <button id="reset" type="button">Reset to defaults</button>
+  <script src="fields.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

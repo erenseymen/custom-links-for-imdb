@@ -1,9 +1,10 @@
-(() => {
+(async () => {
   // Main title page only: /title/tt123/ or /tr/title/tt123/
   if (!/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?title\/tt\d+\/?$/i.test(location.pathname)) return;
 
-  // Rows to show, in display order.
-  const ROW_IDS = ['title-details-releasedate', 'title-details-akas'];
+  const fields = await loadSelectedFields();
+  if (!fields.length) return;
+
   const CSS = `
     dl {
       display: grid;
@@ -26,7 +27,7 @@
     const label = row?.querySelector('.ipc-metadata-list-item__label');
     if (!label) return null;
     const value = [...row.querySelectorAll('ul li')]
-      .map((li) => li.textContent.trim())
+      .map((li) => li.textContent.trim().replace(/(\S)\(/g, '$1 ('))
       .filter(Boolean)
       .join(' · ');
     return value && { label: label.textContent.trim(), href: label.getAttribute('href'), value };
@@ -50,7 +51,7 @@
   function render() {
     const host = byTestId('hero__pageTitle')?.parentElement;
     if (!host || host.shadowRoot) return;
-    const rows = ROW_IDS.map(readRow).filter(Boolean);
+    const rows = fields.map((f) => readRow(f.id)).filter(Boolean);
     if (!rows.length) return;
     // A shadow root is invisible to React. Adding a normal child before hydration
     // would make React throw away the server HTML and re-render the whole page.
@@ -59,18 +60,28 @@
     host.attachShadow({ mode: 'open' }).append(style, document.createElement('slot'), createPanel(rows));
   }
 
-  // Draw as soon as the Details section is fully parsed, without waiting for the rest.
-  const observer = new MutationObserver(() => {
-    if (!byTestId('Details')?.nextElementSibling) return;
-    observer.disconnect();
-    render();
-  });
-  observer.observe(document, { childList: true, subtree: true });
+  // The selected fields are fully parsed once something follows the last section they are in.
+  const sections = Object.keys(SECTIONS);
+  const lastSection = Math.max(...fields.map((f) => sections.indexOf(f.section)));
+  const isParsed = () =>
+    document.readyState !== 'loading' ||
+    byTestId(sections[lastSection])?.nextElementSibling ||
+    sections.slice(lastSection + 1).some(byTestId);
 
-  document.addEventListener('DOMContentLoaded', () => {
-    observer.disconnect();
+  if (isParsed()) {
     render();
-  }, { once: true });
+  } else {
+    // Draw as soon as the data is there, without waiting for the rest of the page.
+    const drawWhenParsed = () => {
+      if (!isParsed()) return;
+      observer.disconnect();
+      document.removeEventListener('readystatechange', drawWhenParsed);
+      render();
+    };
+    const observer = new MutationObserver(drawWhenParsed);
+    observer.observe(document, { childList: true, subtree: true });
+    document.addEventListener('readystatechange', drawWhenParsed);
+  }
 
   // Safety net: draw again if the page replaced its header while loading.
   window.addEventListener('load', () => setTimeout(render), { once: true });

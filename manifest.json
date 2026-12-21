@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IMDb Top Info",
-  "version": "1.2.0",
-  "description": "Shows Release date and Also known as right below the title on IMDb title pages.",
+  "version": "1.3.0",
+  "description": "Shows the title details you choose right below the title.",
   "content_scripts": [
     {
       "matches": [
@@ -12,9 +12,17 @@
         "https://m.imdb.com/*/title/*"
       ],
       "js": [
+        "fields.js",
         "content.js"
       ],
       "run_at": "document_start"
     }
-  ]
+  ],
+  "permissions": [
+    "storage"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  }
 }
