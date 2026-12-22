@@ -88,6 +88,7 @@ src/
   hydration.js   reports when React has hydrated the page
   options.html   options page
   options.js
+icons/          icon.svg, the PNGs made from it, and render.py
 docs/
   screenshot.png
 ```
