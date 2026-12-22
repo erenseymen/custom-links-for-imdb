@@ -40,9 +40,6 @@
       gap: 4px 16px;
       margin: 0;
     }
-    /* Another extension can set an inline font on page elements, but not inside the shadow root:
-       without this, the font (and so where the links wrap) changes when the panel moves. */
-    .imdb-top-info, .imdb-top-info * { font-family: inherit !important; font-variant-ligatures: inherit !important; }
     /* IMDb's own styles for dt and dd reach the panel once it is in the page. */
     .imdb-top-info dt, .imdb-top-info dd { margin: 0; line-height: inherit; }
     /* Labels in IMDb's secondary text color (as the year · rating line), so the links stand out. */
