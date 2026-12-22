@@ -1,6 +1,11 @@
-// Fields that can be shown, in display order. `id` is IMDb's data-testid.
+// Fields that can be shown, in display order. For a plain field `id` is IMDb's data-testid;
+// `read` names another way to read it (see content.js).
 // Only fields that are part of the initial HTML are listed, so nothing has to be waited for.
 const FIELDS = [
+  { id: 'credit-directors', section: 'Credits', label: 'Directors / Creators', read: 'credit', match: /^(directors?|creators?)$/i },
+  { id: 'credit-writers', section: 'Credits', label: 'Writers', read: 'credit', match: /^writers?$/i },
+  { id: 'credit-stars', section: 'Credits', label: 'Stars', read: 'credit', match: /^stars?$/i },
+  { id: 'award_information', section: 'Credits', label: 'Awards', read: 'awards' },
   { id: 'title-details-releasedate', section: 'Details', label: 'Release date', default: true },
   { id: 'title-details-origin', section: 'Details', label: 'Countries of origin' },
   { id: 'details-officialsites', section: 'Details', label: 'Official sites' },
@@ -15,10 +20,21 @@ const FIELDS = [
   { id: 'title-techspec_color', section: 'TechSpecs', label: 'Color' },
   { id: 'title-techspec_soundmix', section: 'TechSpecs', label: 'Sound mix' },
   { id: 'title-techspec_aspectratio', section: 'TechSpecs', label: 'Aspect ratio' },
+  { id: 'data-keywords', section: 'PageData', label: 'Keywords', read: 'keywords' },
+  { id: 'data-metascore', section: 'PageData', label: 'Metascore', read: 'metascore' },
 ];
 
-// Page sections in document order.
-const SECTIONS = { Details: 'Details', BoxOffice: 'Box office', TechSpecs: 'Technical specs' };
+// Where the fields are, in document order. A section is fully parsed once `after` exists,
+// once something follows `selector`, or once a later section has started.
+const SECTIONS = {
+  // The credits are in the header; the awards follow it, before the cast.
+  Credits: { title: 'Credits & awards', selector: '[data-testid="hero-parent"]', after: '[data-testid="title-cast"]' },
+  Details: { title: 'Details', selector: '[data-testid="Details"]' },
+  BoxOffice: { title: 'Box office', selector: '[data-testid="BoxOffice"]' },
+  TechSpecs: { title: 'Technical specs', selector: '[data-testid="TechSpecs"]' },
+  // The JSON IMDb hydrates the page from, near the end of the HTML.
+  PageData: { title: 'More', selector: '#__NEXT_DATA__' },
+};
 
 const DEFAULT_IDS = FIELDS.filter((f) => f.default).map((f) => f.id);
 

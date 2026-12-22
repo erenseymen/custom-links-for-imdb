@@ -1,7 +1,7 @@
 const form = document.getElementById('fields');
 const linkList = document.getElementById('links');
 
-for (const [section, title] of Object.entries(SECTIONS)) {
+for (const [section, { title }] of Object.entries(SECTIONS)) {
   const group = document.createElement('fieldset');
   const legend = document.createElement('legend');
   legend.textContent = title;

@@ -6,7 +6,7 @@ A Chromium extension that adds a small panel right below the title on IMDb title
 
 - **Your own links**, built from URL templates with placeholders such as `{imdb_id}` and `{title}`.
 - **Groups and columns** that you set up in one text box.
-- **Title details** from further down the page (Details, Box office, Technical specs), shown at the top.
+- **Title details** from further down the page, shown at the top: credits and awards, Details, Box office, Technical specs, keywords and Metascore.
 - **Shows up at once**: the panel is drawn while the page is still loading, without waiting for IMDb's scripts.
 
 Not affiliated with IMDb.

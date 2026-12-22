@@ -69,8 +69,7 @@
     return [...node.childNodes].flatMap(readPieces);
   }
 
-  function readRow({ id }) {
-    const row = byTestId(id);
+  function readRow({ id }, row = byTestId(id)) {
     const label = row?.querySelector('.ipc-metadata-list-item__label');
     if (!label) return null;
     // A value linking to the same page as its label (Release date) is shown as plain text.
@@ -80,6 +79,51 @@
       .filter((pieces) => pieces.length);
     return items.length && { label: label.textContent.trim(), href: label.getAttribute('href'), items };
   }
+
+  // Fields read some other way than readRow, by the field's `read`.
+  const readers = {
+    // Director, writers and stars share one test id (and appear twice, for two layouts); the label tells them apart.
+    credit: ({ match }) => {
+      const row = [...document.querySelectorAll('[data-testid="title-pc-principal-credit"]')].find((li) =>
+        match.test(li.querySelector('.ipc-metadata-list-item__label')?.textContent.trim()),
+      );
+      return row && readRow({}, row);
+    },
+    // "Nominated for 7 Oscars" is the row's label on IMDb, "21 wins & 43 nominations total" its value.
+    // Both go in the value; our label links to the awards page, as IMDb's did.
+    awards: ({ id }) => {
+      const row = byTestId(id);
+      const label = row?.querySelector('.ipc-metadata-list-item__label');
+      if (!label) return null;
+      const rest = row.querySelector('.ipc-metadata-list-item__content-container')?.textContent.trim();
+      const items = [[{ text: label.textContent.trim() }], ...(rest ? [[{ text: rest }]] : [])];
+      return { label: 'Awards', href: label.getAttribute('href'), items };
+    },
+    keywords: () => {
+      const edges = pageData()?.keywords?.edges || [];
+      const items = edges.map(({ node: { text } }) => [
+        { text, url: `/search/title/?keywords=${encodeURIComponent(text.replace(/ /g, '-'))}` },
+      ]);
+      return items.length && { label: 'Keywords', href: `/title/${imdbId}/keywords/`, items };
+    },
+    metascore: () => {
+      const score = pageData()?.metacritic?.metascore?.score;
+      return score != null && { label: 'Metascore', href: `/title/${imdbId}/criticreviews/`, items: [[{ text: String(score) }]] };
+    },
+  };
+  const imdbId = location.pathname.match(/tt\d+/)[0];
+  let pageDataCache;
+  function pageData() {
+    if (pageDataCache === undefined) {
+      try {
+        pageDataCache = JSON.parse(document.getElementById('__NEXT_DATA__').textContent).props.pageProps.aboveTheFoldData;
+      } catch {
+        pageDataCache = null;
+      }
+    }
+    return pageDataCache;
+  }
+  const readField = (field) => (field.read ? readers[field.read](field) : readRow(field));
 
   // Everything here is in the page head or the title, so links cost no waiting.
   function linkFiller() {
@@ -139,7 +183,7 @@
   function render() {
     const host = headerRow();
     if (!host || host.shadowRoot) return;
-    const fieldRows = fields.map(readRow).filter(Boolean);
+    const fieldRows = fields.map(readField).filter(Boolean);
     const fill = linkFiller();
     const linkRow = ({ label, links }) => ({
       label,
@@ -176,10 +220,13 @@
 
   // The selected fields are fully parsed once something follows the last section they are in.
   // Links only need the title, which is parsed once something follows it.
-  const sections = Object.keys(SECTIONS);
-  const lastSection = Math.max(...fields.map((f) => sections.indexOf(f.section)));
-  const fieldsParsed = () =>
-    byTestId(sections[lastSection])?.nextElementSibling || sections.slice(lastSection + 1).some(byTestId);
+  const sections = Object.values(SECTIONS);
+  const lastSection = Math.max(...fields.map((f) => Object.keys(SECTIONS).indexOf(f.section)));
+  const find = (selector) => selector && document.querySelector(selector);
+  const fieldsParsed = () => {
+    const { selector, after } = sections[lastSection];
+    return find(after) || find(selector)?.nextElementSibling || sections.slice(lastSection + 1).some((s) => find(s.selector));
+  };
   const titleParsed = () => {
     const h1 = byTestId('hero__pageTitle');
     return h1 && (h1.nextElementSibling || h1.parentElement.nextElementSibling);
