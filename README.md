@@ -1,6 +1,6 @@
 # Custom Links for IMDb
 
-A Chromium extension that adds a small panel right below the title on IMDb title pages. The panel shows your own links (subtitles, streaming, reviews, anything with a URL) and the title details you pick, such as release date, languages or runtime.
+A Chromium extension that adds a small panel right below the title on IMDb title pages. The panel shows your own links (subtitles, streaming, reviews, anything with a URL) and the title details you pick, such as release date or languages.
 
 ![The panel below the title on an IMDb page](docs/screenshot.png)
 
@@ -25,6 +25,8 @@ It needs Chrome 111 or later, or another Chromium-based browser of the same age.
 ## Set it up
 
 Open the extension's options from the extensions page (**Details** → **Extension options**).
+
+<img src="docs/options.png" alt="The options: checkboxes for the title details, then the Links box" width="360">
 
 ### Title details
 
@@ -91,6 +93,7 @@ src/
 icons/          icon.svg, the PNGs made from it, and render.py
 docs/
   screenshot.png
+  options.png
 ```
 
 ## License
