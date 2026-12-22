@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "IMDb Top Info",
-  "version": "1.5.0",
-  "description": "Shows the title details and custom links you choose right below the title.",
+  "name": "Custom Links for IMDb",
+  "version": "1.6.0",
+  "description": "Your own links and the title details you choose, right below the title on IMDb.",
   "content_scripts": [
     {
       "matches": [
