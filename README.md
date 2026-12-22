@@ -92,3 +92,7 @@ icons/          icon.svg, the PNGs made from it, and render.py
 docs/
   screenshot.png
 ```
+
+## License
+
+[MIT](LICENSE)
