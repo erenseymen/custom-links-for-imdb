@@ -47,6 +47,7 @@ async function refresh() {
   const selected = new Set(fields.map((f) => f.id));
   for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
   linkList.value = layout;
+  updateAddTorrents();
 }
 
 form.addEventListener('change', () => {
@@ -55,6 +56,22 @@ form.addEventListener('change', () => {
 });
 
 linkList.addEventListener('input', () => chrome.storage.local.set({ layout: linkList.value }));
+
+// Puts the torrent group before the Subtitles row, or else at the start of the second column.
+const addTorrents = document.getElementById('add-torrents');
+const hasTorrents = () => linkList.value.includes(TORRENT_LINKS.split('\n')[1]);
+const updateAddTorrents = () => (addTorrents.disabled = hasTorrents());
+addTorrents.addEventListener('click', () => {
+  if (hasTorrents()) return;
+  const lines = linkList.value.split('\n');
+  let at = lines.findIndex((l) => /^#\s*subtitles\s*$/i.test(l.trim()));
+  if (at < 0) at = lines.findIndex((l) => /^-{3,}$/.test(l.trim())) + 1 || lines.length;
+  lines.splice(at, 0, ...TORRENT_LINKS.split('\n'), '');
+  linkList.value = lines.join('\n');
+  chrome.storage.local.set({ layout: linkList.value });
+  updateAddTorrents();
+});
+linkList.addEventListener('input', updateAddTorrents);
 
 // Resetting also replaces the links, so it takes a second click to confirm.
 // (A confirm() dialog is not reliable in the embedded options page.)

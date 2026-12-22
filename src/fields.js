@@ -63,17 +63,18 @@ Stremio stremio:///detail/{type}/{imdb_id}
 Google https://www.google.com/search?q=intitle%3A%22{title}%22+izle
 
 ---
-# Torrents
-YTS https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all
-Pirate Bay https://pirateproxylive.org/search/{title}/1/99/0
-RuTracker https://rutracker.org/forum/tracker.php?nm={title}
-
 # Subtitles
 Türkçe Altyazı https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}
 OpenSubtitles https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_num}
 
 ---
 @fields`;
+
+// Torrent sites are not in the default layout; the options page can add them.
+const TORRENT_LINKS = `# Torrents
+YTS https://yts.gg/browse-movies/{imdb_id}/all/all/0/latest/0/all
+Pirate Bay https://pirateproxylive.org/search/{title}/1/99/0
+RuTracker https://rutracker.org/forum/tracker.php?nm={title}`;
 
 // Columns of entries: { label, links: [{ name, template }] } for a row of links, { fields: true } for the fields.
 // Without an @fields line, the fields get a column of their own at the end.

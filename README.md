@@ -72,6 +72,8 @@ OpenSubtitles https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{im
 @fields
 ```
 
+The default links leave out torrent sites; **Add torrent links** puts a Torrents row (YTS, Pirate Bay, RuTracker) into the box.
+
 Changes are saved as you type and apply the next time a page loads. **Reset to defaults** restores the default fields and links; it asks for a second click first.
 
 ## How it works
