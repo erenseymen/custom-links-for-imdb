@@ -1,6 +1,6 @@
 # Custom Links for IMDb
 
-A Chromium extension that adds a small panel right below the title on IMDb title pages. The panel shows your own links (subtitles, streaming, reviews, anything with a URL) and the title details you pick, such as release date or languages.
+A browser extension for Chrome and Firefox that adds a small panel right below the title on IMDb title pages. The panel shows your own links (subtitles, streaming, reviews, anything with a URL) and the title details you pick, such as release date or languages.
 
 ![The panel below the title on an IMDb page](docs/screenshot.png)
 
@@ -20,7 +20,7 @@ The extension is not in a store. Load it unpacked:
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and select the repository folder (the one with `manifest.json`).
 
-It needs Chrome 111 or later, or another Chromium-based browser of the same age.
+It needs Chrome 111 or later, or another Chromium-based browser of the same age. Firefox needs version 140 or later; to try it before it is on addons.mozilla.org, load the `-firefox.zip` from a [release](https://github.com/erenseymen/custom-links-for-imdb/releases) in `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
 
 ## Set it up
 
@@ -93,10 +93,17 @@ src/
   options.html   options page
   options.js
 icons/          icon.svg, the PNGs made from it, and render.py
+scripts/
+  build.sh       builds the store zips into dist/
+store/           store listing text and screenshots
 docs/
   screenshot.png
   options.png
 ```
+
+## Privacy
+
+The extension collects nothing and makes no requests of its own. See [PRIVACY.md](PRIVACY.md).
 
 ## License
 
