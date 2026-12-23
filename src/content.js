@@ -49,6 +49,28 @@
     .imdb-top-info a:hover { text-decoration: underline; }
     /* IMDb's link color on the dark header. */
     .imdb-top-info dd a { color: var(--ipt-on-baseAlt-accent2-color, rgb(87, 153, 239)); }
+    /* The photo of the person whose link is hovered. As a popover it is above everything on the
+       page; it has no display of its own, so that it stays hidden while closed. */
+    .imdb-top-info-photo {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      pointer-events: none;
+      background: #2a2a2a;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 16px 48px rgba(0, 0, 0, 0.65);
+    }
+    .imdb-top-info-photo:popover-open { animation: imdb-top-info-photo 0.16s ease-out; }
+    .imdb-top-info-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    @keyframes imdb-top-info-photo {
+      from { opacity: 0; transform: translateY(var(--from, -6px)) scale(0.97); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .imdb-top-info-photo:popover-open { animation: none; }
+    }
   `);
 
   const byTestId = (id) => document.querySelector(`[data-testid="${id}"]`);
@@ -100,14 +122,14 @@
       return { label: 'Awards', href: label.getAttribute('href'), items };
     },
     keywords: () => {
-      const edges = pageData()?.keywords?.edges || [];
+      const edges = pageData()?.aboveTheFoldData?.keywords?.edges || [];
       const items = edges.map(({ node: { text } }) => [
         { text, url: `/search/title/?keywords=${encodeURIComponent(text.replace(/ /g, '-'))}` },
       ]);
       return items.length && { label: 'Keywords', href: `/title/${imdbId}/keywords/`, items };
     },
     metascore: () => {
-      const score = pageData()?.metacritic?.metascore?.score;
+      const score = pageData()?.aboveTheFoldData?.metacritic?.metascore?.score;
       return score != null && { label: 'Metascore', href: `/title/${imdbId}/criticreviews/`, items: [[{ text: String(score) }]] };
     },
   };
@@ -116,7 +138,7 @@
   function pageData() {
     if (pageDataCache === undefined) {
       try {
-        pageDataCache = JSON.parse(document.getElementById('__NEXT_DATA__').textContent).props.pageProps.aboveTheFoldData;
+        pageDataCache = JSON.parse(document.getElementById('__NEXT_DATA__').textContent).props.pageProps;
       } catch {
         pageDataCache = null;
       }
@@ -177,7 +199,105 @@
     const panel = document.createElement('div');
     panel.className = 'imdb-top-info';
     panel.append(...columns.filter((rows) => rows.length).map(createList));
+    addPhotos(panel);
     return panel;
+  }
+
+  // Photos of the people in the credits, shown while their link is hovered.
+  const PHOTO = { width: 320, height: 440, gap: 10, margin: 12 };
+  const personId = (a) => a?.pathname.match(/\/name\/(nm\d+)/)?.[1];
+  const photos = new Map(); // person's id -> promise of { width, height, img }, or null without a photo
+
+  // The largest size that fits the box, never enlarged.
+  function fitPhoto({ width, height }, maxWidth, maxHeight) {
+    const scale = Math.min(1, maxWidth / width, maxHeight / height);
+    return { width: Math.round(width * scale), height: Math.round(height * scale) };
+  }
+
+  async function findPhoto(id) {
+    // The page's data has the cast's photos. The others come from the service behind IMDb's search box.
+    const cast = (pageData()?.mainColumnData?.castV2 || []).flatMap((group) => group.credits || []);
+    const image = cast.find(({ name }) => name?.id === id)?.name.primaryImage;
+    if (image) return image;
+    const response = await fetch(`https://v3.sg.media-imdb.com/suggestion/x/${id}.json`, { credentials: 'omit' });
+    const found = (await response.json()).d?.find((person) => person.id === id)?.i;
+    return found && { url: found.imageUrl, width: found.width, height: found.height };
+  }
+
+  async function loadPhoto(id) {
+    try {
+      const photo = await findPhoto(id);
+      if (!photo?.url || !photo.width || !photo.height) return null;
+      // IMDb's image server resizes: "…_V1_.jpg" is the original, "…_V1_QL85_UX640_.jpg" is 640 pixels wide.
+      // Some photos come cropped, "…_V1_CR304,0,2365,3547_.jpg"; steps apply in order, so the crop stays, before the resize.
+      const pixels = Math.min(photo.width, Math.ceil(fitPhoto(photo, PHOTO.width, PHOTO.height).width * Math.max(devicePixelRatio, 1)));
+      const img = new Image();
+      img.alt = '';
+      img.fetchPriority = 'low';
+      img.src = photo.url.replace(/_?(\.\w+)$/, `_QL85_UX${pixels}_$1`);
+      await img.decode();
+      return { width: photo.width, height: photo.height, img };
+    } catch {
+      return null;
+    }
+  }
+
+  function getPhoto(id) {
+    if (!photos.has(id)) photos.set(id, loadPhoto(id));
+    return photos.get(id);
+  }
+
+  function addPhotos(panel) {
+    const links = [...panel.querySelectorAll('dd a')].filter(personId);
+    if (!links.length || !panel.showPopover) return;
+
+    // Load them ahead, once the page (and with it the page's data) is parsed.
+    const preload = () => links.forEach((a) => getPhoto(personId(a)));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload, { once: true });
+    else preload();
+
+    const popup = document.createElement('div');
+    popup.className = 'imdb-top-info-photo';
+    popup.popover = 'manual';
+    panel.append(popup);
+
+    let hovered = null;
+    const hide = () => {
+      hovered = null;
+      if (popup.matches(':popover-open')) popup.hidePopover();
+    };
+    const show = async (link) => {
+      hide();
+      hovered = link;
+      if (document.readyState === 'loading') await new Promise((done) => document.addEventListener('DOMContentLoaded', done, { once: true }));
+      const photo = await getPhoto(personId(link));
+      if (!photo || hovered !== link || !link.isConnected) return;
+
+      // Below the link, or above it if there is more room and the photo does not fit below.
+      const { gap, margin } = PHOTO;
+      const rect = link.getBoundingClientRect();
+      const viewWidth = document.documentElement.clientWidth;
+      const below = innerHeight - rect.bottom - gap - margin;
+      const above = rect.top - gap - margin;
+      const full = fitPhoto(photo, PHOTO.width, PHOTO.height);
+      const isBelow = below >= full.height || below >= above;
+      const { width, height } = fitPhoto(photo, Math.min(PHOTO.width, viewWidth - 2 * margin), Math.min(PHOTO.height, isBelow ? below : above));
+      if (width < 40 || height < 40) return;
+      const left = Math.max(margin, Math.min(rect.left + rect.width / 2 - width / 2, viewWidth - margin - width));
+      popup.style.width = `${width}px`;
+      popup.style.height = `${height}px`;
+      popup.style.left = `${left}px`;
+      popup.style.top = `${isBelow ? rect.bottom + gap : rect.top - gap - height}px`;
+      popup.style.setProperty('--from', isBelow ? '-6px' : '6px');
+      popup.replaceChildren(photo.img);
+      popup.showPopover();
+    };
+    for (const link of links) {
+      link.addEventListener('pointerenter', (event) => event.pointerType !== 'touch' && show(link));
+      link.addEventListener('pointerleave', hide);
+    }
+    // Scrolling moves the link away from the photo.
+    window.addEventListener('scroll', hide, { passive: true });
   }
 
   function render() {

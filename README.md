@@ -7,6 +7,7 @@ A browser extension for Chrome and Firefox that adds a small panel right below t
 - **Your own links**, built from URL templates with placeholders such as `{imdb_id}` and `{title}`.
 - **Groups and columns** that you set up in one text box.
 - **Title details** from further down the page, shown at the top: credits and awards, Details, Box office, Technical specs, keywords and Metascore.
+- **Photos of the people**: point at a director, creator, writer or star in the panel to see a large photo.
 - **Shows up at once**: the panel is drawn while the page is still loading, without waiting for IMDb's scripts.
 
 Not affiliated with IMDb.
@@ -20,7 +21,7 @@ The extension is not in a store. Load it unpacked:
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and select the repository folder (the one with `manifest.json`).
 
-It needs Chrome 111 or later, or another Chromium-based browser of the same age. Firefox needs version 140 or later; to try it before it is on addons.mozilla.org, load the `-firefox.zip` from a [release](https://github.com/erenseymen/custom-links-for-imdb/releases) in `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
+It needs Chrome 114 or later, or another Chromium-based browser of the same age. Firefox needs version 140 or later; to try it before it is on addons.mozilla.org, load the `-firefox.zip` from a [release](https://github.com/erenseymen/custom-links-for-imdb/releases) in `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
 
 ## Set it up
 
@@ -30,7 +31,7 @@ Open the extension's options from the extensions page (**Details** → **Extensi
 
 ### Title details
 
-Tick the fields to show. They are read from the same page, so they cost no extra requests.
+Tick the fields to show. They are read from the same page, so they cost no extra requests. The one exception is the photos of the people in the credits, which are loaded from IMDb ahead of time so they show at once.
 
 ### Links and layout
 
@@ -103,7 +104,7 @@ docs/
 
 ## Privacy
 
-The extension collects nothing and makes no requests of its own. See [PRIVACY.md](PRIVACY.md).
+The extension collects nothing. Its only requests are to IMDb, for the photos of the people in the credits you chose to show. See [PRIVACY.md](PRIVACY.md).
 
 ## License
 

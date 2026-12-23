@@ -15,7 +15,8 @@ Adds a small panel right below the title on IMDb title pages, with your own link
 • Your own links: subtitles, streaming, reviews, trailers or anything else with a URL. Write them as URL templates with placeholders such as {imdb_id}, {title} and {year}, filled in from the page you are on.
 • Groups and columns: arrange the links in labeled rows and columns, all in one text box.
 • Title details at the top: credits, awards, release date, languages, box office, technical specs, keywords, Metascore and more, taken from further down the same page.
-• Fast: the panel appears while the page is still loading, and the extension makes no requests of its own.
+• Fast: the panel appears while the page is still loading, without waiting for IMDb's scripts.
+• Photos: point at a director, creator, writer or star in the panel to see a large photo, loaded from IMDb ahead of time.
 
 Open the extension's options to choose the details and edit the links. The defaults include Trakt, YouTube trailers, Stremio, OpenSubtitles and more.
 
@@ -37,7 +38,7 @@ Adds a customizable panel of links and title details below the title on IMDb tit
 ## Chrome: permission justifications
 
 - **storage:** saves the user's settings (which title details to show and the text that defines the links and their layout).
-- **Host permission (content scripts on https://www.imdb.com/title/\* and https://www.imdb.com/\*/title/\*):** reads the IMDb title page and draws the panel on it. No other site is accessed.
+- **Host permission (content scripts on https://www.imdb.com/title/\* and https://www.imdb.com/\*/title/\*):** reads the IMDb title page and draws the panel on it. Photos of the people shown in the panel are loaded from IMDb's own servers. No other site is accessed.
 
 ## Chrome: remote code
 
@@ -57,4 +58,4 @@ To test: open https://www.imdb.com/title/tt0111161/. A panel with links and deta
 
 src/hydration.js runs in the page's main world only to read React's hydration state from IMDb's root element; it then sets an attribute on <html> and dispatches an event, so the content script can move its panel out of a shadow root. It sends nothing anywhere.
 
-The extension makes no network requests. Torrent search links are not in the defaults; the user can add them in the options.
+The only network requests are for photos of the people in the credits fields (off by default), shown when their link is hovered: the photo's address comes from the page's data or from IMDb's search suggestion service (v3.sg.media-imdb.com, by the person's IMDb ID, without cookies), and the image from IMDb's image server (m.media-amazon.com). Torrent search links are not in the defaults; the user can add them in the options.
