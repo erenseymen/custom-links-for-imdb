@@ -2,9 +2,9 @@
 // `read` names another way to read it (see content.js).
 // Only fields that are part of the initial HTML are listed, so nothing has to be waited for.
 const FIELDS = [
-  { id: 'credit-directors', section: 'Credits', label: 'Directors / Creators', read: 'credit', match: /^(directors?|creators?)$/i },
-  { id: 'credit-writers', section: 'Credits', label: 'Writers', read: 'credit', match: /^writers?$/i },
-  { id: 'credit-stars', section: 'Credits', label: 'Stars', read: 'credit', match: /^stars?$/i },
+  { id: 'credit-directors', section: 'Credits', label: 'Directors / Creators', read: 'credit', match: /^(directors?|creators?)$/i, default: true },
+  { id: 'credit-writers', section: 'Credits', label: 'Writers', read: 'credit', match: /^writers?$/i, default: true },
+  { id: 'credit-stars', section: 'Credits', label: 'Stars', read: 'credit', match: /^stars?$/i, default: true },
   { id: 'award_information', section: 'Credits', label: 'Awards', read: 'awards' },
   { id: 'title-details-releasedate', section: 'Details', label: 'Release date', default: true },
   { id: 'title-details-origin', section: 'Details', label: 'Countries of origin' },
@@ -62,7 +62,6 @@ YouTube https://www.youtube.com/results?search_query=%22{title}%22+{year}+traile
 Stremio stremio:///detail/{type}/{imdb_id}
 Google https://www.google.com/search?q=intitle%3A%22{title}%22+izle
 
----
 # Subtitles
 Türkçe Altyazı https://www.turkcealtyazi.org/find.php?cat=sub&find={imdb_id}
 OpenSubtitles https://www.opensubtitles.org/search2/sublanguageid-tur/imdbid-{imdb_num}

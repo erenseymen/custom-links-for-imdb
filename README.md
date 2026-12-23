@@ -104,7 +104,7 @@ docs/
 
 ## Privacy
 
-The extension collects nothing. Its only requests are to IMDb, for the photos of the people in the credits you chose to show. See [PRIVACY.md](PRIVACY.md).
+The extension collects nothing. Its only requests are to IMDb, for the photos of the people in the credits the panel shows. See [PRIVACY.md](PRIVACY.md).
 
 ## License
 
