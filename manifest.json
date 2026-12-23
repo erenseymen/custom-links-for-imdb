@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Custom Links for IMDb",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Your own links and the title details you choose, right below the title on IMDb.",
   "homepage_url": "https://github.com/erenseymen/custom-links-for-imdb",
   "icons": {
